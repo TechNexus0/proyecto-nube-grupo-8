@@ -1,8 +1,18 @@
 const API_URL = "http://127.0.0.1:8000/libros";
+const FALLBACK_IMG = "https://via.placeholder.com/300x180?text=Sin+Imagen";
 
+const seccionFormulario = document.getElementById("seccion-formulario");
+const seccionCatalogo = document.getElementById("seccion-catalogo");
 const formLibro = document.getElementById("form-libro");
 const inputTitulo = document.getElementById("titulo");
-const inputDescripcion = document.getElementById("descripcion");
+const inputAutor = document.getElementById("autor");
+const inputCodigoIsbn = document.getElementById("codigo-isbn");
+const inputImagenUrl = document.getElementById("imagen-url");
+const inputPrestado = document.getElementById("prestado");
+const previewImg = document.getElementById("preview-img");
+const btnAbrirFormulario = document.getElementById("btn-abrir-formulario");
+const btnCancelar = document.getElementById("btn-cancelar");
+
 const contenedorLibros = document.getElementById("contenedor-libros");
 const loadingSpinner = document.getElementById("loading-spinner");
 const errorMessage = document.getElementById("error-message");
@@ -11,29 +21,60 @@ const contadorFiltrados = document.getElementById("contador-filtrados");
 const tituloVista = document.getElementById("titulo-vista");
 const botonesFiltro = document.querySelectorAll(".nav-btn[data-filtro]");
 
-let librosCache = [];
+let todosLosRegistros = [];
 let filtroActual = "todos";
 
-document.addEventListener("DOMContentLoaded", obtenerLibros);
+document.addEventListener("DOMContentLoaded", () => {
+    setEstadoFormulario(false);
+    obtenerLibros();
+});
+
 formLibro.addEventListener("submit", crearLibro);
+btnAbrirFormulario.addEventListener("click", () => setEstadoFormulario(true));
+btnCancelar.addEventListener("click", () => setEstadoFormulario(false));
+
+inputImagenUrl.addEventListener("input", () => {
+    const url = inputImagenUrl.value.trim();
+    previewImg.src = url || FALLBACK_IMG;
+});
 
 botonesFiltro.forEach(btn => {
     btn.addEventListener("click", () => {
         filtroActual = btn.dataset.filtro;
         botonesFiltro.forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
+        setEstadoFormulario(false);
         actualizarEncabezadoVista();
         renderizarLibros();
     });
 });
 
+function setEstadoFormulario(habilitado) {
+    const controles = formLibro.querySelectorAll("input, button");
+    controles.forEach(el => {
+        el.disabled = !habilitado;
+    });
+
+    if (habilitado) {
+        seccionFormulario.classList.remove("oculto");
+        seccionFormulario.setAttribute("aria-hidden", "false");
+        seccionCatalogo.classList.add("oculto");
+    } else {
+        formLibro.reset();
+        previewImg.src = FALLBACK_IMG;
+        seccionFormulario.classList.add("oculto");
+        seccionFormulario.setAttribute("aria-hidden", "true");
+        seccionCatalogo.classList.remove("oculto");
+    }
+}
+
 function actualizarEncabezadoVista() {
     if (filtroActual === "disponibles") {
-        tituloVista.innerHTML = `<i class="fa-solid fa-circle-check"></i> Libros Disponibles`;
-    } else if (filtroActual === "no-disponibles") {
-        tituloVista.innerHTML = `<i class="fa-solid fa-book-bookmark"></i> Libros en Préstamo / No Disponibles`;
+        tituloVista.textContent = "Disponibles";
+    } else if (filtroActual === "prestados") {
+        tituloVista.textContent = "En Préstamo";
     } else {
-        tituloVista.innerHTML = `<i class="fa-solid fa-grip"></i> Catálogo de Libros`;
+        tituloVista.textContent = "Estantería";
     }
 }
 
@@ -48,11 +89,10 @@ async function obtenerLibros() {
             throw new Error(`Error en la petición: ${respuesta.status}`);
         }
 
-        librosCache = await respuesta.json();
+        todosLosRegistros = await respuesta.json();
         renderizarLibros();
-
     } catch (error) {
-        console.error("Error al obtener libros:", error);
+        console.error(error);
         mostrarError("No se pudo conectar con el servidor Backend o la base de datos.");
     } finally {
         mostrarCargando(false);
@@ -64,8 +104,10 @@ async function crearLibro(e) {
 
     const nuevoLibro = {
         titulo: inputTitulo.value.trim(),
-        descripcion: inputDescripcion.value.trim(),
-        disponible: false
+        autor: inputAutor.value.trim(),
+        codigo_isbn: inputCodigoIsbn.value.trim(),
+        imagen_url: inputImagenUrl.value.trim(),
+        prestado: inputPrestado.checked
     };
 
     try {
@@ -85,9 +127,8 @@ async function crearLibro(e) {
             throw new Error(detalle);
         }
 
-        formLibro.reset();
+        setEstadoFormulario(false);
         await obtenerLibros();
-
     } catch (error) {
         alert(`Atención: ${error.message}`);
     }
@@ -101,7 +142,7 @@ async function cambiarEstadoLibro(id, estadoActual) {
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                disponible: !estadoActual
+                prestado: !estadoActual
             })
         });
 
@@ -110,9 +151,8 @@ async function cambiarEstadoLibro(id, estadoActual) {
         }
 
         await obtenerLibros();
-
     } catch (error) {
-        console.error("Error en PUT:", error);
+        console.error(error);
         alert("No se pudo actualizar el estado del libro.");
     }
 }
@@ -131,23 +171,23 @@ async function eliminarLibro(id) {
 
         await obtenerLibros();
     } catch (error) {
-        console.error("Error en DELETE:", error);
+        console.error(error);
         alert("No se pudo eliminar el libro.");
     }
 }
 
 function obtenerLibrosFiltrados() {
     if (filtroActual === "disponibles") {
-        return librosCache.filter(libro => Boolean(libro.disponible));
+        return todosLosRegistros.filter(libro => !Boolean(libro.prestado));
     }
-    if (filtroActual === "no-disponibles") {
-        return librosCache.filter(libro => !Boolean(libro.disponible));
+    if (filtroActual === "prestados") {
+        return todosLosRegistros.filter(libro => Boolean(libro.prestado));
     }
-    return librosCache;
+    return todosLosRegistros;
 }
 
 function renderizarLibros() {
-    const totalGeneral = librosCache.length;
+    const totalGeneral = todosLosRegistros.length;
     const filtrados = obtenerLibrosFiltrados();
 
     contadorLibros.textContent = `${totalGeneral} Libro${totalGeneral !== 1 ? "s" : ""}`;
@@ -158,8 +198,7 @@ function renderizarLibros() {
     if (filtrados.length === 0) {
         contenedorLibros.innerHTML = `
             <div class="empty-state">
-                <i class="fa-solid fa-inbox fa-2x"></i>
-                <p style="margin-top: 10px;">No hay libros para mostrar en esta vista.</p>
+                <p>No hay libros para mostrar en esta vista.</p>
             </div>
         `;
         return;
@@ -167,31 +206,39 @@ function renderizarLibros() {
 
     filtrados.forEach(libro => {
         const libroId = libro._id ?? libro.id;
-        const estaDisponible = Boolean(libro.disponible);
+        const estaPrestado = Boolean(libro.prestado);
+        const estaDisponible = !estaPrestado;
 
         const card = document.createElement("article");
         card.className = `libro-card ${estaDisponible ? "disponible" : ""}`;
 
         card.innerHTML = `
-            <div class="libro-info">
-                <div class="card-top">
-                    <span class="estado-tag ${estaDisponible ? "ok" : "prestado"}">
-                        ${estaDisponible ? "Disponible" : "En préstamo"}
-                    </span>
+            <img
+                src="${escapeHTML(libro.imagen_url)}"
+                alt="${escapeHTML(libro.titulo)}"
+                onerror="this.src='${FALLBACK_IMG}'"
+            />
+            <div class="libro-body">
+                <div class="libro-info">
+                    <div class="card-top">
+                        <span class="estado-tag ${estaDisponible ? "ok" : "prestado"}">
+                            ${estaDisponible ? "Disponible" : "En préstamo"}
+                        </span>
+                    </div>
+                    <h3>${escapeHTML(libro.titulo)}</h3>
+                    <p><strong>Autor:</strong> ${escapeHTML(libro.autor)}</p>
+                    <p><strong>ISBN:</strong> ${escapeHTML(libro.codigo_isbn)}</p>
                 </div>
-                <h3>${escapeHTML(libro.titulo)}</h3>
-                <p>${libro.descripcion ? escapeHTML(libro.descripcion) : "<em>Sin descripción</em>"}</p>
-            </div>
-            <div class="libro-acciones">
-                <button type="button" class="btn ${estaDisponible ? "btn-primary" : "btn-success"}"
-                    onclick="cambiarEstadoLibro('${libroId}', ${estaDisponible})">
-                    <i class="fa-solid ${estaDisponible ? "fa-rotate-left" : "fa-check"}"></i>
-                    ${estaDisponible ? "Prestar" : "Marcar Disponible"}
-                </button>
-                <button type="button" class="btn btn-danger" title="Eliminar"
-                    onclick="eliminarLibro('${libroId}')">
-                    <i class="fa-solid fa-trash"></i>
-                </button>
+                <div class="libro-acciones">
+                    <button type="button" class="btn ${estaDisponible ? "btn-primary" : "btn-success"}"
+                        onclick="cambiarEstadoLibro('${libroId}', ${estaPrestado})">
+                        ${estaDisponible ? "Prestar" : "Marcar Disponible"}
+                    </button>
+                    <button type="button" class="btn btn-danger"
+                        onclick="eliminarLibro('${libroId}')">
+                        Eliminar
+                    </button>
+                </div>
             </div>
         `;
         contenedorLibros.appendChild(card);

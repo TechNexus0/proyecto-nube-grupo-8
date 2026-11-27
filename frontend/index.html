@@ -1,87 +1,89 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Biblioteca Municipal "Saber" - ADSO 3409609</title>
-    <link rel="stylesheet" href="styles.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Biblioteca Municipal "Saber"</title>
+    <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-
-    <nav class="navbar">
+    <header class="navbar">
         <div class="nav-brand">
-            <i class="fa-solid fa-book-open-reader"></i>
+            <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+                <rect x="2" y="4" width="28" height="24" rx="5" fill="#fbbf24" />
+                <path d="M8 9h16v3H8zm0 5h16v3H8zm0 5h10v3H8z" fill="#162c48" />
+            </svg>
             <span>Biblioteca Municipal "Saber"</span>
         </div>
 
-        <div class="nav-links" id="nav-filtros">
-            <button type="button" class="nav-btn active" data-filtro="todos">
-                <i class="fa-solid fa-layer-group"></i> Estantería
-            </button>
-            <button type="button" class="nav-btn" data-filtro="disponibles">
-                <i class="fa-solid fa-circle-check"></i> Disponibles
-            </button>
-            <button type="button" class="nav-btn" data-filtro="no-disponibles">
-                <i class="fa-solid fa-book-bookmark"></i> En Préstamo
-            </button>
-            <a href="#seccion-formulario" class="nav-btn nav-cta">
-                <i class="fa-solid fa-plus"></i> Nuevo Libro
-            </a>
-        </div>
-
-        <div class="nav-status">
-            <span id="contador-libros" class="badge">0 Libros</span>
-        </div>
-    </nav>
+        <nav class="nav-links" id="nav-filtros">
+            <button type="button" class="nav-btn active" data-filtro="todos">Estantería</button>
+            <button type="button" class="nav-btn" data-filtro="disponibles">Disponibles</button>
+            <button type="button" class="nav-btn" data-filtro="prestados">En Préstamo</button>
+            <button type="button" class="nav-btn nav-cta" id="btn-abrir-formulario">Registrar Libro</button>
+        </nav>
+    </header>
 
     <main class="container">
-        <header class="header">
-            <h1><i class="fa-solid fa-books"></i> Gestión de Libros</h1>
-            <p>Catálogo y control de disponibilidad asíncrono con FastAPI y MongoDB</p>
-        </header>
-
-        <div class="workspace-grid">
-            <section id="seccion-formulario" class="card form-card">
-                <h2><i class="fa-solid fa-plus-circle"></i> Registrar Libro</h2>
-                <form id="form-libro">
+        <section id="seccion-formulario" class="card form-panel oculto" aria-hidden="true">
+            <h2>Registrar Libro</h2>
+            <form id="form-libro">
+                <div class="form-grid">
                     <div class="form-group">
-                        <label for="titulo">Título del Libro <span class="required">*</span></label>
-                        <input type="text" id="titulo" placeholder="Ej. El principito" required minlength="3" maxlength="150">
+                        <label for="titulo">Título <span class="required">*</span></label>
+                        <input type="text" id="titulo" name="titulo" required minlength="2" maxlength="150" disabled />
                     </div>
 
                     <div class="form-group">
-                        <label for="descripcion">Descripción / Autor / ISBN</label>
-                        <textarea id="descripcion" rows="4" placeholder="Ej. Antoine de Saint-Exupéry" maxlength="500"></textarea>
+                        <label for="autor">Autor <span class="required">*</span></label>
+                        <input type="text" id="autor" name="autor" required minlength="2" maxlength="120" disabled />
                     </div>
 
-                    <button type="submit" id="btn-guardar" class="btn btn-primary btn-full">
-                        <i class="fa-solid fa-paper-plane"></i> Guardar Libro
-                    </button>
-                </form>
-            </section>
+                    <div class="form-group">
+                        <label for="codigo-isbn">Código ISBN <span class="required">*</span></label>
+                        <input type="text" id="codigo-isbn" name="codigo_isbn" required minlength="5" maxlength="30" disabled />
+                    </div>
 
-            <section class="card list-card">
-                <div class="list-header">
-                    <h2 id="titulo-vista"><i class="fa-solid fa-grip"></i> Catálogo de Libros</h2>
+                    <div class="form-group">
+                        <label for="imagen-url">URL de Imagen <span class="required">*</span></label>
+                        <input type="url" id="imagen-url" name="imagen_url" placeholder="https://ejemplo.com/imagen.jpg" required disabled />
+                    </div>
+                </div>
+
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" id="prestado" name="prestado" disabled />
+                    <label for="prestado">En préstamo</label>
+                </div>
+
+                <div class="preview-box">
+                    <span>Vista previa:</span>
+                    <img id="preview-img" src="https://via.placeholder.com/300x180?text=Sin+Imagen" alt="Vista previa" />
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="btn-guardar" disabled>Guardar Libro</button>
+                    <button type="button" class="btn btn-secondary" id="btn-cancelar" disabled>Cancelar / Volver al Catálogo</button>
+                </div>
+            </form>
+        </section>
+
+        <section id="seccion-catalogo">
+            <div class="list-header">
+                <h1 id="titulo-vista">Estantería</h1>
+                <div class="badges-group">
+                    <span id="contador-libros" class="badge">0 Libros</span>
                     <span id="contador-filtrados" class="sub-badge">Mostrando 0</span>
                 </div>
+            </div>
 
-                <div id="loading-spinner" class="status-message hidden">
-                    <i class="fa-solid fa-spinner fa-spin"></i> Cargando libros desde MongoDB...
-                </div>
-
-                <div id="error-message" class="status-message error-box hidden">
-                    <i class="fa-solid fa-triangle-exclamation"></i> Error al conectar con la API RESTful.
-                </div>
-
-                <div id="contenedor-libros" class="cards-grid"></div>
-            </section>
-        </div>
+            <div id="loading-spinner" class="status-message hidden">Cargando libros...</div>
+            <div id="error-message" class="status-message error-box hidden"></div>
+            <div id="contenedor-libros" class="cards-grid"></div>
+        </section>
     </main>
 
     <footer class="footer">
-        <p>SENA CBA Mosquera — Programa ADSO (Ficha 3409609)</p>
+        Biblioteca Municipal "Saber" — SENA ADSO
     </footer>
 
     <script src="app.js"></script>
