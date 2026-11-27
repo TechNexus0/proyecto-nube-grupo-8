@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca Municipal "Saber" - ADSO 3409609</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-brand">
+            <i class="fa-solid fa-book-open-reader"></i>
+            <span>Biblioteca Municipal "Saber"</span>
+        </div>
+
+        <div class="nav-links" id="nav-filtros">
+            <button type="button" class="nav-btn active" data-filtro="todos">
+                <i class="fa-solid fa-layer-group"></i> Estantería
+            </button>
+            <button type="button" class="nav-btn" data-filtro="disponibles">
+                <i class="fa-solid fa-circle-check"></i> Disponibles
+            </button>
+            <button type="button" class="nav-btn" data-filtro="no-disponibles">
+                <i class="fa-solid fa-book-bookmark"></i> En Préstamo
+            </button>
+            <a href="#seccion-formulario" class="nav-btn nav-cta">
+                <i class="fa-solid fa-plus"></i> Nuevo Libro
+            </a>
+        </div>
+
+        <div class="nav-status">
+            <span id="contador-libros" class="badge">0 Libros</span>
+        </div>
+    </nav>
+
+    <main class="container">
+        <header class="header">
+            <h1><i class="fa-solid fa-books"></i> Gestión de Libros</h1>
+            <p>Catálogo y control de disponibilidad asíncrono con FastAPI y MongoDB</p>
+        </header>
+
+        <div class="workspace-grid">
+            <section id="seccion-formulario" class="card form-card">
+                <h2><i class="fa-solid fa-plus-circle"></i> Registrar Libro</h2>
+                <form id="form-libro">
+                    <div class="form-group">
+                        <label for="titulo">Título del Libro <span class="required">*</span></label>
+                        <input type="text" id="titulo" placeholder="Ej. El principito" required minlength="3" maxlength="150">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="descripcion">Descripción / Autor / ISBN</label>
+                        <textarea id="descripcion" rows="4" placeholder="Ej. Antoine de Saint-Exupéry" maxlength="500"></textarea>
+                    </div>
+
+                    <button type="submit" id="btn-guardar" class="btn btn-primary btn-full">
+                        <i class="fa-solid fa-paper-plane"></i> Guardar Libro
+                    </button>
+                </form>
+            </section>
+
+            <section class="card list-card">
+                <div class="list-header">
+                    <h2 id="titulo-vista"><i class="fa-solid fa-grip"></i> Catálogo de Libros</h2>
+                    <span id="contador-filtrados" class="sub-badge">Mostrando 0</span>
+                </div>
+
+                <div id="loading-spinner" class="status-message hidden">
+                    <i class="fa-solid fa-spinner fa-spin"></i> Cargando libros desde MongoDB...
+                </div>
+
+                <div id="error-message" class="status-message error-box hidden">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Error al conectar con la API RESTful.
+                </div>
+
+                <div id="contenedor-libros" class="cards-grid"></div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <p>SENA CBA Mosquera — Programa ADSO (Ficha 3409609)</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
