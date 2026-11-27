@@ -1,4 +1,4 @@
-const API_URL = "http://127.0.0.1:8000/libros";
+const API_URL = "https://proyecto-nube-grupo-8.onrender.com/libros";
 const FALLBACK_IMG = "https://via.placeholder.com/300x180?text=Sin+Imagen";
 
 const seccionFormulario = document.getElementById("seccion-formulario");
@@ -25,8 +25,8 @@ let todosLosRegistros = [];
 let filtroActual = "todos";
 
 document.addEventListener("DOMContentLoaded", () => {
-    setEstadoFormulario(false);
-    obtenerLibros();
+  setEstadoFormulario(false);
+  obtenerLibros();
 });
 
 formLibro.addEventListener("submit", crearLibro);
@@ -34,185 +34,187 @@ btnAbrirFormulario.addEventListener("click", () => setEstadoFormulario(true));
 btnCancelar.addEventListener("click", () => setEstadoFormulario(false));
 
 inputImagenUrl.addEventListener("input", () => {
-    const url = inputImagenUrl.value.trim();
-    previewImg.src = url || FALLBACK_IMG;
+  const url = inputImagenUrl.value.trim();
+  previewImg.src = url || FALLBACK_IMG;
 });
 
-botonesFiltro.forEach(btn => {
-    btn.addEventListener("click", () => {
-        filtroActual = btn.dataset.filtro;
-        botonesFiltro.forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        setEstadoFormulario(false);
-        actualizarEncabezadoVista();
-        renderizarLibros();
-    });
+botonesFiltro.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    filtroActual = btn.dataset.filtro;
+    botonesFiltro.forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    setEstadoFormulario(false);
+    actualizarEncabezadoVista();
+    renderizarLibros();
+  });
 });
 
 function setEstadoFormulario(habilitado) {
-    const controles = formLibro.querySelectorAll("input, button");
-    controles.forEach(el => {
-        el.disabled = !habilitado;
-    });
+  const controles = formLibro.querySelectorAll("input, button");
+  controles.forEach((el) => {
+    el.disabled = !habilitado;
+  });
 
-    if (habilitado) {
-        seccionFormulario.classList.remove("oculto");
-        seccionFormulario.setAttribute("aria-hidden", "false");
-        seccionCatalogo.classList.add("oculto");
-    } else {
-        formLibro.reset();
-        previewImg.src = FALLBACK_IMG;
-        seccionFormulario.classList.add("oculto");
-        seccionFormulario.setAttribute("aria-hidden", "true");
-        seccionCatalogo.classList.remove("oculto");
-    }
+  if (habilitado) {
+    seccionFormulario.classList.remove("oculto");
+    seccionFormulario.setAttribute("aria-hidden", "false");
+    seccionCatalogo.classList.add("oculto");
+  } else {
+    formLibro.reset();
+    previewImg.src = FALLBACK_IMG;
+    seccionFormulario.classList.add("oculto");
+    seccionFormulario.setAttribute("aria-hidden", "true");
+    seccionCatalogo.classList.remove("oculto");
+  }
 }
 
 function actualizarEncabezadoVista() {
-    if (filtroActual === "disponibles") {
-        tituloVista.textContent = "Disponibles";
-    } else if (filtroActual === "prestados") {
-        tituloVista.textContent = "En Préstamo";
-    } else {
-        tituloVista.textContent = "Estantería";
-    }
+  if (filtroActual === "disponibles") {
+    tituloVista.textContent = "Disponibles";
+  } else if (filtroActual === "prestados") {
+    tituloVista.textContent = "En Préstamo";
+  } else {
+    tituloVista.textContent = "Estantería";
+  }
 }
 
 async function obtenerLibros() {
-    mostrarCargando(true);
-    ocultarError();
+  mostrarCargando(true);
+  ocultarError();
 
-    try {
-        const respuesta = await fetch(API_URL);
+  try {
+    const respuesta = await fetch(API_URL);
 
-        if (!respuesta.ok) {
-            throw new Error(`Error en la petición: ${respuesta.status}`);
-        }
-
-        todosLosRegistros = await respuesta.json();
-        renderizarLibros();
-    } catch (error) {
-        console.error(error);
-        mostrarError("No se pudo conectar con el servidor Backend o la base de datos.");
-    } finally {
-        mostrarCargando(false);
+    if (!respuesta.ok) {
+      throw new Error(`Error en la petición: ${respuesta.status}`);
     }
+
+    todosLosRegistros = await respuesta.json();
+    renderizarLibros();
+  } catch (error) {
+    console.error(error);
+    mostrarError(
+      "No se pudo conectar con el servidor Backend o la base de datos.",
+    );
+  } finally {
+    mostrarCargando(false);
+  }
 }
 
 async function crearLibro(e) {
-    e.preventDefault();
+  e.preventDefault();
 
-    const nuevoLibro = {
-        titulo: inputTitulo.value.trim(),
-        autor: inputAutor.value.trim(),
-        codigo_isbn: inputCodigoIsbn.value.trim(),
-        imagen_url: inputImagenUrl.value.trim(),
-        prestado: inputPrestado.checked
-    };
+  const nuevoLibro = {
+    titulo: inputTitulo.value.trim(),
+    autor: inputAutor.value.trim(),
+    codigo_isbn: inputCodigoIsbn.value.trim(),
+    imagen_url: inputImagenUrl.value.trim(),
+    prestado: inputPrestado.checked,
+  };
 
-    try {
-        const respuesta = await fetch(API_URL, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(nuevoLibro)
-        });
+  try {
+    const respuesta = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(nuevoLibro),
+    });
 
-        if (!respuesta.ok) {
-            const dataError = await respuesta.json().catch(() => ({}));
-            const detalle = Array.isArray(dataError.detail)
-                ? dataError.detail.map(err => err.msg).join(", ")
-                : (dataError.detail || "Error al guardar el libro");
-            throw new Error(detalle);
-        }
-
-        setEstadoFormulario(false);
-        await obtenerLibros();
-    } catch (error) {
-        alert(`Atención: ${error.message}`);
+    if (!respuesta.ok) {
+      const dataError = await respuesta.json().catch(() => ({}));
+      const detalle = Array.isArray(dataError.detail)
+        ? dataError.detail.map((err) => err.msg).join(", ")
+        : dataError.detail || "Error al guardar el libro";
+      throw new Error(detalle);
     }
+
+    setEstadoFormulario(false);
+    await obtenerLibros();
+  } catch (error) {
+    alert(`Atención: ${error.message}`);
+  }
 }
 
 async function cambiarEstadoLibro(id, estadoActual) {
-    try {
-        const respuesta = await fetch(`${API_URL}/${id}`, {
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                prestado: !estadoActual
-            })
-        });
+  try {
+    const respuesta = await fetch(`${API_URL}/${id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        prestado: !estadoActual,
+      }),
+    });
 
-        if (!respuesta.ok) {
-            throw new Error("Error al actualizar el libro");
-        }
-
-        await obtenerLibros();
-    } catch (error) {
-        console.error(error);
-        alert("No se pudo actualizar el estado del libro.");
+    if (!respuesta.ok) {
+      throw new Error("Error al actualizar el libro");
     }
+
+    await obtenerLibros();
+  } catch (error) {
+    console.error(error);
+    alert("No se pudo actualizar el estado del libro.");
+  }
 }
 
 async function eliminarLibro(id) {
-    if (!confirm("¿Está seguro de eliminar este libro permanentemente?")) return;
+  if (!confirm("¿Está seguro de eliminar este libro permanentemente?")) return;
 
-    try {
-        const respuesta = await fetch(`${API_URL}/${id}`, {
-            method: "DELETE"
-        });
+  try {
+    const respuesta = await fetch(`${API_URL}/${id}`, {
+      method: "DELETE",
+    });
 
-        if (!respuesta.ok) {
-            throw new Error("Error al eliminar el libro");
-        }
-
-        await obtenerLibros();
-    } catch (error) {
-        console.error(error);
-        alert("No se pudo eliminar el libro.");
+    if (!respuesta.ok) {
+      throw new Error("Error al eliminar el libro");
     }
+
+    await obtenerLibros();
+  } catch (error) {
+    console.error(error);
+    alert("No se pudo eliminar el libro.");
+  }
 }
 
 function obtenerLibrosFiltrados() {
-    if (filtroActual === "disponibles") {
-        return todosLosRegistros.filter(libro => !Boolean(libro.prestado));
-    }
-    if (filtroActual === "prestados") {
-        return todosLosRegistros.filter(libro => Boolean(libro.prestado));
-    }
-    return todosLosRegistros;
+  if (filtroActual === "disponibles") {
+    return todosLosRegistros.filter((libro) => !Boolean(libro.prestado));
+  }
+  if (filtroActual === "prestados") {
+    return todosLosRegistros.filter((libro) => Boolean(libro.prestado));
+  }
+  return todosLosRegistros;
 }
 
 function renderizarLibros() {
-    const totalGeneral = todosLosRegistros.length;
-    const filtrados = obtenerLibrosFiltrados();
+  const totalGeneral = todosLosRegistros.length;
+  const filtrados = obtenerLibrosFiltrados();
 
-    contadorLibros.textContent = `${totalGeneral} Libro${totalGeneral !== 1 ? "s" : ""}`;
-    contadorFiltrados.textContent = `Mostrando ${filtrados.length}`;
+  contadorLibros.textContent = `${totalGeneral} Libro${totalGeneral !== 1 ? "s" : ""}`;
+  contadorFiltrados.textContent = `Mostrando ${filtrados.length}`;
 
-    contenedorLibros.innerHTML = "";
+  contenedorLibros.innerHTML = "";
 
-    if (filtrados.length === 0) {
-        contenedorLibros.innerHTML = `
+  if (filtrados.length === 0) {
+    contenedorLibros.innerHTML = `
             <div class="empty-state">
                 <p>No hay libros para mostrar en esta vista.</p>
             </div>
         `;
-        return;
-    }
+    return;
+  }
 
-    filtrados.forEach(libro => {
-        const libroId = libro._id ?? libro.id;
-        const estaPrestado = Boolean(libro.prestado);
-        const estaDisponible = !estaPrestado;
+  filtrados.forEach((libro) => {
+    const libroId = libro._id ?? libro.id;
+    const estaPrestado = Boolean(libro.prestado);
+    const estaDisponible = !estaPrestado;
 
-        const card = document.createElement("article");
-        card.className = `libro-card ${estaDisponible ? "disponible" : ""}`;
+    const card = document.createElement("article");
+    card.className = `libro-card ${estaDisponible ? "disponible" : ""}`;
 
-        card.innerHTML = `
+    card.innerHTML = `
             <img
                 src="${escapeHTML(libro.imagen_url)}"
                 alt="${escapeHTML(libro.titulo)}"
@@ -241,29 +243,33 @@ function renderizarLibros() {
                 </div>
             </div>
         `;
-        contenedorLibros.appendChild(card);
-    });
+    contenedorLibros.appendChild(card);
+  });
 }
 
 function mostrarCargando(mostrar) {
-    if (mostrar) {
-        loadingSpinner.classList.remove("hidden");
-    } else {
-        loadingSpinner.classList.add("hidden");
-    }
+  if (mostrar) {
+    loadingSpinner.classList.remove("hidden");
+  } else {
+    loadingSpinner.classList.add("hidden");
+  }
 }
 
 function mostrarError(mensaje) {
-    errorMessage.textContent = mensaje;
-    errorMessage.classList.remove("hidden");
+  errorMessage.textContent = mensaje;
+  errorMessage.classList.remove("hidden");
 }
 
 function ocultarError() {
-    errorMessage.classList.add("hidden");
+  errorMessage.classList.add("hidden");
 }
 
 function escapeHTML(str) {
-    return String(str).replace(/[&<>'"]/g,
-        tag => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" }[tag] || tag)
-    );
+  return String(str).replace(
+    /[&<>'"]/g,
+    (tag) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[
+        tag
+      ] || tag,
+  );
 }
