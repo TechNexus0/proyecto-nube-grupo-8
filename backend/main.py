@@ -1,4 +1,3 @@
-
 from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List
@@ -6,11 +5,11 @@ from bson import ObjectId
 from datetime import datetime
 
 from models import Libro, LibroCreate, LibroUpdate
-from database import coleccion_libros, verificar_conexion
+from database import coleccion_prestamos, verificar_conexion
 
 app = FastAPI(
-    title="API Biblioteca - SENA ADSO",
-    description="API Biblioteca asíncrona con FastAPI y MongoDB (FARM Stack)",
+    title="API Biblioteca Municipal 'Saber' - SENA ADSO",
+    description="API asíncrona con FastAPI y MongoDB",
     version="1.0.0"
 )
 
@@ -31,7 +30,7 @@ async def startup_db_client():
 @app.get("/", tags=["Raíz"])
 async def root():
     return {
-        "mensaje": "Bienvenido a la API Biblioteca",
+        "mensaje": "Bienvenido a la API Biblioteca Municipal 'Saber'",
         "documentacion": "/docs"
     }
 
@@ -44,22 +43,21 @@ async def root():
     summary="Agregar un nuevo libro en MongoDB"
 )
 async def create_libro(libro_in: LibroCreate):
-    libro_existente = await coleccion_libros.find_one({"titulo": libro_in.titulo})
+    libro_existente = await coleccion_prestamos.find_one({"codigo_isbn": libro_in.codigo_isbn})
 
     if libro_existente:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Ya existe un libro registrado con ese título '{libro_in.titulo}'."
+            detail=f"Ya existe un libro registrado con el ISBN '{libro_in.codigo_isbn}'."
         )
 
-    nueva_libro = libro_in.model_dump()
-    nueva_libro["fecha_creacion"] = datetime.now()
+    nuevo_libro = libro_in.model_dump()
+    nuevo_libro["fecha_creacion"] = datetime.now()
 
-    resultado = await coleccion_libros.insert_one(nueva_libro)
+    resultado = await coleccion_prestamos.insert_one(nuevo_libro)
+    libro_creada = await coleccion_prestamos.find_one({"_id": resultado.inserted_id})
 
-    tarea_creada = await coleccion_libros.find_one({"_id": resultado.inserted_id})
-
-    return tarea_creada
+    return libro_creada
 
 
 @app.get(
@@ -67,11 +65,11 @@ async def create_libro(libro_in: LibroCreate):
     response_model=List[Libro],
     status_code=status.HTTP_200_OK,
     tags=["Libros"],
-    summary="Listar todas las libros"
+    summary="Listar todos los libros"
 )
-async def get_tareas():
+async def get_libros():
     libros = []
-    cursor = coleccion_libros.find()
+    cursor = coleccion_prestamos.find()
 
     async for documento in cursor:
         libros.append(documento)
@@ -86,21 +84,21 @@ async def get_tareas():
     tags=["Libros"],
     summary="Buscar libro por ObjectId"
 )
-async def get_tarea_por_id(id: str):
+async def get_libro_por_id(id: str):
     if not ObjectId.is_valid(id):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"El formato del ID '{id}' no es un ObjectId válido de MongoDB."
         )
 
-    libro = await coleccion_libros.find_one({"_id": ObjectId(id)})
+    libro = await coleccion_prestamos.find_one({"_id": ObjectId(id)})
 
     if libro:
         return libro
 
     raise HTTPException(
         status_code=status.HTTP_404_NOT_FOUND,
-        detail=f"La libro con ID '{id}' no fue encontrada en la base de datos."
+        detail=f"El libro con ID '{id}' no fue encontrado en la base de datos."
     )
 
 
@@ -109,9 +107,9 @@ async def get_tarea_por_id(id: str):
     response_model=Libro,
     status_code=status.HTTP_200_OK,
     tags=["Libros"],
-    summary="Actualizar estado o campos de una libro"
+    summary="Actualizar estado o campos de un libro"
 )
-async def update_tarea(id: str, libro_update: LibroUpdate):
+async def update_libro(id: str, libro_update: LibroUpdate):
     if not ObjectId.is_valid(id):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -121,23 +119,23 @@ async def update_tarea(id: str, libro_update: LibroUpdate):
     datos_a_actualizar = libro_update.model_dump(exclude_unset=True)
 
     if len(datos_a_actualizar) > 0:
-        resultado_actualizacion = await coleccion_libros.update_one(
+        resultado_actualizacion = await coleccion_prestamos.update_one(
             {"_id": ObjectId(id)},
             {"$set": datos_a_actualizar}
         )
 
         if resultado_actualizacion.modified_count == 1 or resultado_actualizacion.matched_count == 1:
-            tarea_modificada = await coleccion_libros.find_one({"_id": ObjectId(id)})
-            return tarea_modificada
+            libro_modificado = await coleccion_prestamos.find_one({"_id": ObjectId(id)})
+            return libro_modificado
 
-    tarea_existente = await coleccion_libros.find_one({"_id": ObjectId(id)})
+    libro_existente = await coleccion_prestamos.find_one({"_id": ObjectId(id)})
 
-    if tarea_existente:
-        return tarea_existente
+    if libro_existente:
+        return libro_existente
 
     raise HTTPException(
         status_code=status.HTTP_404_NOT_FOUND,
-        detail=f"No es posible actualizar. La libro con ID '{id}' no existe."
+        detail=f"No es posible actualizar. El libro con ID '{id}' no existe."
     )
 
 
@@ -147,21 +145,21 @@ async def update_tarea(id: str, libro_update: LibroUpdate):
     tags=["Libros"],
     summary="Eliminar libro de MongoDB"
 )
-async def delete_tarea(id: str):
+async def delete_libro(id: str):
     if not ObjectId.is_valid(id):
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"El formato del ID '{id}' no es un ObjectId válido."
         )
 
-    resultado_eliminacion = await coleccion_libros.delete_one(
+    resultado_eliminacion = await coleccion_prestamos.delete_one(
         {"_id": ObjectId(id)}
     )
 
     if resultado_eliminacion.deleted_count == 1:
-        return {"mensaje": f"Libro con ID '{id}' eliminada exitosamente de MongoDB."}
+        return {"mensaje": f"Libro con ID '{id}' eliminado exitosamente de MongoDB."}
 
     raise HTTPException(
         status_code=status.HTTP_404_NOT_FOUND,
-        detail=f"No es posible eliminar. La libro con ID '{id}' no existe en la base de datos."
+        detail=f"No es posible eliminar. El libro con ID '{id}' no existe en la base de datos."
     )

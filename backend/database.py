@@ -1,4 +1,3 @@
-
 from motor.motor_asyncio import AsyncIOMotorClient
 from decouple import config
 
@@ -9,7 +8,7 @@ client = AsyncIOMotorClient(MONGODB_URL)
 
 database = client[DATABASE_NAME]
 
-coleccion_libros = database["biblioteca"]
+coleccion_prestamos = database["prestamos"]
 
 
 async def verificar_conexion():

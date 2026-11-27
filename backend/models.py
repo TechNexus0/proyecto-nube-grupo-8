@@ -1,9 +1,7 @@
-
 from pydantic import BaseModel, Field, ConfigDict
 from typing import Optional, Annotated
 from datetime import datetime
 from bson import ObjectId
-from pydantic.json_schema import JsonSchemaValue
 from pydantic_core import core_schema
 
 
@@ -30,22 +28,33 @@ PyObjectId = Annotated[str, _ObjectIdPydanticAnnotation]
 class LibroBase(BaseModel):
     titulo: str = Field(
         ...,
-        min_length=3,
+        min_length=2,
         max_length=150,
         description="Título del libro",
-        example="El principito"
+        examples=["Cien años de soledad"]
     )
-
-    descripcion: Optional[str] = Field(
-        None,
-        max_length=500,
-        description="Resumen o descripción del libro",
-        example="Trata de un niño que va a la luna o algo asi no me acuerdo"
+    autor: str = Field(
+        ...,
+        min_length=2,
+        max_length=120,
+        description="Autor del libro",
+        examples=["Gabriel García Márquez"]
     )
-
-    disponible: bool = Field(
+    codigo_isbn: str = Field(
+        ...,
+        min_length=5,
+        max_length=30,
+        description="Código ISBN del libro",
+        examples=["978-0307474728"]
+    )
+    prestado: bool = Field(
         default=False,
-        description="Descripción sobre el libro"
+        description="Indica si el libro está en préstamo"
+    )
+    imagen_url: str = Field(
+        ...,
+        description="URL pública o ruta relativa de la imagen del libro",
+        examples=["https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=600"]
     )
 
 
@@ -54,9 +63,11 @@ class LibroCreate(LibroBase):
 
 
 class LibroUpdate(BaseModel):
-    titulo: Optional[str] = Field(None, min_length=3, max_length=150)
-    descripcion: Optional[str] = Field(None, max_length=500)
-    disponible: Optional[bool] = None
+    titulo: Optional[str] = Field(None, min_length=2, max_length=150)
+    autor: Optional[str] = Field(None, min_length=2, max_length=120)
+    codigo_isbn: Optional[str] = Field(None, min_length=5, max_length=30)
+    prestado: Optional[bool] = None
+    imagen_url: Optional[str] = None
 
 
 class Libro(LibroBase):
@@ -64,7 +75,6 @@ class Libro(LibroBase):
         alias="_id",
         description="Identificador único ObjectId de MongoDB"
     )
-
     fecha_creacion: datetime = Field(
         default_factory=datetime.now,
         description="Fecha de registro del libro"
@@ -76,10 +86,12 @@ class Libro(LibroBase):
         json_schema_extra={
             "example": {
                 "_id": "654321789abcdef012345678",
-                "titulo": "Implementar endpoints asíncronos",
-                "descripcion": "Uso de async/await con el driver Motor",
-                "disponible": False,
-                "fecha_creacion": "2026-11-05T18:30:00"
+                "titulo": "Cien años de soledad",
+                "autor": "Gabriel García Márquez",
+                "codigo_isbn": "978-0307474728",
+                "prestado": False,
+                "imagen_url": "https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=600",
+                "fecha_creacion": "2026-11-27T10:00:00"
             }
         }
     )
