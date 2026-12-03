@@ -1,4 +1,5 @@
 const API_URL = "https://proyecto-nube-grupo-8.onrender.com/libros";
+const API_ALIADO_URL = "";
 const FALLBACK_IMG = "https://via.placeholder.com/300x180?text=Sin+Imagen";
 
 const seccionFormulario = document.getElementById("seccion-formulario");
@@ -272,4 +273,99 @@ function escapeHTML(str) {
         tag
       ] || tag,
   );
+}
+// =========================================================================
+// CONSUMO DE API EXTERNA (INTEROPERABILIDAD ENTRE SERVICIOS)
+// =========================================================================
+async function cargarServiciosAliados() {
+  const contenedorAliados = document.getElementById("contenedor-aliados");
+  const estadoAliados = document.getElementById("estado-aliados");
+
+  if (!contenedorAliados || !estadoAliados) return;
+
+  estadoAliados.style.display = "block";
+  estadoAliados.textContent =
+    "Consultando catálogo en vivo del servidor aliado...";
+  contenedorAliados.innerHTML = "";
+
+  try {
+    const respuesta = await fetch(API_ALIADO_URL);
+
+    if (!respuesta.ok) {
+      throw new Error(
+        `El servidor aliado respondió con estado HTTP ${respuesta.status}`,
+      );
+    }
+
+    const datosExternos = await respuesta.json();
+
+    if (!Array.isArray(datosExternos) || datosExternos.length === 0) {
+      estadoAliados.textContent =
+        "El servicio aliado está en línea, pero aún no tiene registros publicados.";
+      return;
+    }
+
+    estadoAliados.style.display = "none";
+
+    const muestraAliados = datosExternos.slice(0, 4);
+
+    muestraAliados.forEach((item) => {
+      const titulo =
+        item.nombre ||
+        item.producto ||
+        item.titulo ||
+        item.destino ||
+        "Servicio Aliado";
+      const detalle =
+        item.laboratorio ||
+        item.marca ||
+        item.especie ||
+        item.descripcion ||
+        "Disponible en red";
+      const valor =
+        item.precio ||
+        item.precio_unitario ||
+        item.valor_mensual ||
+        item.canon_arriendo ||
+        "";
+      const imagen =
+        item.imagen_url ||
+        "https://via.placeholder.com/300x180?text=Servicio+Aliado";
+
+      const tarjeta = document.createElement("article");
+      tarjeta.className = "card tarjeta-aliada";
+      tarjeta.innerHTML = `
+                <span class="etiqueta-origen">Aliado Externo</span>
+                <img src="${imagen}" alt="${titulo}" class="card-img"
+                     onerror="this.src='https://via.placeholder.com/300x180?text=Sin+Imagen'">
+                <div class="card-body">
+                    <h3>${titulo}</h3>
+                    <p>${detalle}</p>
+                    ${valor ? `<p class="precio"><strong>Valor:</strong> $${valor}</p>` : ""}
+                </div>
+            `;
+      contenedorAliados.appendChild(tarjeta);
+    });
+  } catch (error) {
+    console.error("Error de interoperabilidad con API aliada:", error);
+    estadoAliados.style.display = "block";
+    estadoAliados.innerHTML = `
+            No fue posible cargar los servicios aliados en este momento
+            (el servidor externo puede estar iniciando).
+            <br><small>Detalle técnico: ${error.message}</small>
+        `;
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  Promise.all([cargarCatalogoPropio(), cargarServiciosAliados()]);
+});
+document.addEventListener("DOMContentLoaded", () => {
+  obtenerRegistrosPropios();
+  cargarServiciosAliados();
+});
+
+const btnRecargarAliados = document.getElementById("btn-recargar-aliados");
+if (btnRecargarAliados) {
+  btnRecargarAliados.addEventListener("click", cargarServiciosAliados);
 }

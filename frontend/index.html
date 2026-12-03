@@ -1,91 +1,185 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
-<head>
+  <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Biblioteca Municipal "Saber"</title>
     <link rel="stylesheet" href="styles.css" />
-</head>
-<body>
+  </head>
+  <body>
     <header class="navbar">
-        <div class="nav-brand">
-            <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-                <rect x="2" y="4" width="28" height="24" rx="5" fill="#fbbf24" />
-                <path d="M8 9h16v3H8zm0 5h16v3H8zm0 5h10v3H8z" fill="#162c48" />
-            </svg>
-            <span>Biblioteca Municipal "Saber"</span>
-        </div>
+      <div class="nav-brand">
+        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="2" y="4" width="28" height="24" rx="5" fill="#fbbf24" />
+          <path d="M8 9h16v3H8zm0 5h16v3H8zm0 5h10v3H8z" fill="#162c48" />
+        </svg>
+        <span>Biblioteca Municipal "Saber"</span>
+      </div>
 
-        <nav class="nav-links" id="nav-filtros">
-            <button type="button" class="nav-btn active" data-filtro="todos">Estantería</button>
-            <button type="button" class="nav-btn" data-filtro="disponibles">Disponibles</button>
-            <button type="button" class="nav-btn" data-filtro="prestados">En Préstamo</button>
-            <button type="button" class="nav-btn nav-cta" id="btn-abrir-formulario">Registrar Libro</button>
-        </nav>
+      <nav class="nav-links" id="nav-filtros">
+        <button type="button" class="nav-btn active" data-filtro="todos">
+          Estantería
+        </button>
+        <button type="button" class="nav-btn" data-filtro="disponibles">
+          Disponibles
+        </button>
+        <button type="button" class="nav-btn" data-filtro="prestados">
+          En Préstamo
+        </button>
+        <button type="button" class="nav-btn nav-cta" id="btn-abrir-formulario">
+          Registrar Libro
+        </button>
+        <a href="#seccion-aliados" class="nav-link">Servicios Aliados</a>
+      </nav>
     </header>
 
     <main class="container">
-        <section id="seccion-formulario" class="card form-panel oculto" aria-hidden="true">
-            <h2>Registrar Libro</h2>
-            <form id="form-libro">
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label for="titulo">Título <span class="required">*</span></label>
-                        <input type="text" id="titulo" name="titulo" required minlength="2" maxlength="150" disabled />
-                    </div>
-
-                    <div class="form-group">
-                        <label for="autor">Autor <span class="required">*</span></label>
-                        <input type="text" id="autor" name="autor" required minlength="2" maxlength="120" disabled />
-                    </div>
-
-                    <div class="form-group">
-                        <label for="codigo-isbn">Código ISBN <span class="required">*</span></label>
-                        <input type="text" id="codigo-isbn" name="codigo_isbn" required minlength="5" maxlength="30" disabled />
-                    </div>
-
-                    <div class="form-group">
-                        <label for="imagen-url">URL de Imagen <span class="required">*</span></label>
-                        <input type="url" id="imagen-url" name="imagen_url" placeholder="https://ejemplo.com/imagen.jpg" required disabled />
-                    </div>
-                </div>
-
-                <div class="form-group checkbox-group">
-                    <input type="checkbox" id="prestado" name="prestado" disabled />
-                    <label for="prestado">En préstamo</label>
-                </div>
-
-                <div class="preview-box">
-                    <span>Vista previa:</span>
-                    <img id="preview-img" src="https://via.placeholder.com/300x180?text=Sin+Imagen" alt="Vista previa" />
-                </div>
-
-                <div class="form-actions">
-                    <button type="submit" class="btn btn-primary" id="btn-guardar" disabled>Guardar Libro</button>
-                    <button type="button" class="btn btn-secondary" id="btn-cancelar" disabled>Cancelar / Volver al Catálogo</button>
-                </div>
-            </form>
-        </section>
-
-        <section id="seccion-catalogo">
-            <div class="list-header">
-                <h1 id="titulo-vista">Estantería</h1>
-                <div class="badges-group">
-                    <span id="contador-libros" class="badge">0 Libros</span>
-                    <span id="contador-filtrados" class="sub-badge">Mostrando 0</span>
-                </div>
+      <section
+        id="seccion-formulario"
+        class="card form-panel oculto"
+        aria-hidden="true"
+      >
+        <h2>Registrar Libro</h2>
+        <form id="form-libro">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="titulo">Título <span class="required">*</span></label>
+              <input
+                type="text"
+                id="titulo"
+                name="titulo"
+                required
+                minlength="2"
+                maxlength="150"
+                disabled
+              />
             </div>
 
-            <div id="loading-spinner" class="status-message hidden">Cargando libros...</div>
-            <div id="error-message" class="status-message error-box hidden"></div>
-            <div id="contenedor-libros" class="cards-grid"></div>
-        </section>
+            <div class="form-group">
+              <label for="autor">Autor <span class="required">*</span></label>
+              <input
+                type="text"
+                id="autor"
+                name="autor"
+                required
+                minlength="2"
+                maxlength="120"
+                disabled
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="codigo-isbn"
+                >Código ISBN <span class="required">*</span></label
+              >
+              <input
+                type="text"
+                id="codigo-isbn"
+                name="codigo_isbn"
+                required
+                minlength="5"
+                maxlength="30"
+                disabled
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="imagen-url"
+                >URL de Imagen <span class="required">*</span></label
+              >
+              <input
+                type="url"
+                id="imagen-url"
+                name="imagen_url"
+                placeholder="https://ejemplo.com/imagen.jpg"
+                required
+                disabled
+              />
+            </div>
+          </div>
+
+          <div class="form-group checkbox-group">
+            <input type="checkbox" id="prestado" name="prestado" disabled />
+            <label for="prestado">En préstamo</label>
+          </div>
+
+          <div class="preview-box">
+            <span>Vista previa:</span>
+            <img
+              id="preview-img"
+              src="https://via.placeholder.com/300x180?text=Sin+Imagen"
+              alt="Vista previa"
+            />
+          </div>
+
+          <div class="form-actions">
+            <button
+              type="submit"
+              class="btn btn-primary"
+              id="btn-guardar"
+              disabled
+            >
+              Guardar Libro
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              id="btn-cancelar"
+              disabled
+            >
+              Cancelar / Volver al Catálogo
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section id="seccion-catalogo">
+        <div class="list-header">
+          <h1 id="titulo-vista">Estantería</h1>
+          <div class="badges-group">
+            <span id="contador-libros" class="badge">0 Libros</span>
+            <span id="contador-filtrados" class="sub-badge">Mostrando 0</span>
+          </div>
+        </div>
+
+        <div id="loading-spinner" class="status-message hidden">
+          Cargando libros...
+        </div>
+        <div id="error-message" class="status-message error-box hidden"></div>
+        <div id="contenedor-libros" class="cards-grid"></div>
+      </section>
+      <!-- ========================================================= -->
+      <!-- SECCIÓN DE INTEROPERABILIDAD: CONSUMO DE API EXTERNA      -->
+      <!-- ========================================================= -->
+      <section id="seccion-aliados" class="seccion-externa">
+        <div class="encabezado-aliados">
+          <div>
+            <span class="badge-externo">API Externa Conectada</span>
+            <h2>Servicios Recomendados (Empresa Aliada)</h2>
+            <p>
+              Información sincronizada en tiempo real desde el servidor público
+              de nuestro aliado comercial.
+            </p>
+          </div>
+          <button
+            id="btn-recargar-aliados"
+            class="btn-secundario"
+            type="button"
+          >
+            Actualizar Aliados
+          </button>
+        </div>
+        <!-- Indicador de carga independiente para el servidor externo -->
+        <div id="estado-aliados" class="mensaje-estado">
+          Conectando con el servidor externo del aliado...
+        </div>
+        <!-- Cuadrícula donde JavaScript renderizará las tarjetas externas -->
+        <div id="contenedor-aliados" class="grid-tarjetas"></div>
+      </section>
     </main>
 
-    <footer class="footer">
-        Biblioteca Municipal "Saber" — SENA ADSO
-    </footer>
+    <footer class="footer">Biblioteca Municipal "Saber" — SENA ADSO</footer>
 
     <script src="app.js"></script>
-</body>
+  </body>
 </html>
