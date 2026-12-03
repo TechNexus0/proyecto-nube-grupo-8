@@ -309,27 +309,27 @@ async function cargarServiciosAliados() {
 
     const muestraAliados = datosExternos.slice(0, 4);
 
-    muestraAliados.forEach((item) => {
+    muestraAliados.forEach((cursos) => {
       const titulo =
-        item.nombre ||
-        item.producto ||
-        item.titulo ||
-        item.destino ||
+        cursos.estudiante ||
+        cursos.producto ||
+        cursos.titulo ||
+        cursos.destino ||
         "Servicio Aliado";
       const detalle =
-        item.laboratorio ||
-        item.marca ||
-        item.especie ||
-        item.descripcion ||
+        cursos.idioma_nivel ||
+        cursos.marca ||
+        cursos.especie ||
+        cursos.descripcion ||
         "Disponible en red";
       const valor =
-        item.precio ||
-        item.precio_unitario ||
-        item.valor_mensual ||
-        item.canon_arriendo ||
+        cursos.valor_curso ||
+        cursos.precio_unitario ||
+        cursos.valor_mensual ||
+        cursos.canon_arriendo ||
         "";
       const imagen =
-        item.imagen_url ||
+        cursos.imagen_url ||
         "https://via.placeholder.com/300x180?text=Servicio+Aliado";
 
       const tarjeta = document.createElement("article");
