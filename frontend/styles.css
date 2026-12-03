@@ -424,14 +424,43 @@ input[type="url"]:focus {
   color: var(--text-muted);
   font-size: 0.88rem;
 }
-/* Estilos para la sección de Interoperabilidad (API Aliada) */
+/* EQUIPO ALIADO - GLOBAL SPEAK
+
+/* Botón Servicios Aliados */
+.enlace-aliados {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 25px;
+  background: transparent;
+  color: #e2e8f0;
+  text-decoration: none;
+  font-size: 1rem;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50px;
+  transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+/* Efecto hover */
+.enlace-aliados:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.45);
+  transform: translateY(-2px);
+}
+
 .seccion-externa {
   margin-top: 3rem;
   padding: 2rem;
-  background-color: #f8fafc;
-  border-top: 3px dashed #0284c7;
-  border-radius: 12px;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-top: 4px solid #0f766e;
+  border-radius: 14px;
 }
+
+/* Encabezado */
 .encabezado-aliados {
   display: flex;
   justify-content: space-between;
@@ -440,37 +469,179 @@ input[type="url"]:focus {
   gap: 1rem;
   margin-bottom: 1.5rem;
 }
+
+.encabezado-aliados h2 {
+  color: #134e4a;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+/* Identificación de Global Speak */
 .badge-externo {
   display: inline-block;
-  background-color: #e0f2fe;
-  color: #0369a1;
-  font-size: 0.78rem;
+  background: #ccfbf1;
+  color: #115e59;
+  font-size: 0.75rem;
   font-weight: 700;
-  padding: 0.25rem 0.75rem;
-  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+  border-radius: 6px;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  margin-bottom: 0.4rem;
+  letter-spacing: 0.8px;
+  margin-bottom: 0.5rem;
 }
+
+/* Tarjetas de productos aliados */
 .tarjeta-aliada {
-  border: 1px solid #bae6fd;
+  width: 100%;
+  max-width: 260px;
+  min-width: 0;
+  border: 1px solid #99f6e4;
   background: #ffffff;
   position: relative;
+  border-radius: 12px;
+  padding: 1rem;
+  overflow: hidden;
+  transition: all 0.25s ease;
+  box-sizing: border-box;
 }
+
+.tarjeta-aliada:hover {
+  border-color: #0d9488;
+  box-shadow: 0 5px 15px rgba(13, 148, 136, 0.12);
+  transform: translateY(-3px);
+}
+
+/* Procedencia del producto */
 .etiqueta-origen {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  background-color: #0284c7;
+  display: inline-block;
+  position: relative;
+  margin-bottom: 10px;
+  background: #0f766e;
   color: #ffffff;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 600;
-  padding: 0.2rem 0.6rem;
+  padding: 0.35rem 0.7rem;
   border-radius: 6px;
 }
+
+/* Mensajes de estado */
 .mensaje-estado {
   text-align: center;
-  padding: 1rem;
+  padding: 1.5rem;
   color: #475569;
-  font-style: italic;
+  font-size: 0.9rem;
+  background: #f0fdfa;
+  border: 1px dashed #5eead4;
+  border-radius: 10px;
+}
+
+/* Adaptación a dispositivos móviles */
+@media (max-width: 600px) {
+  .seccion-externa {
+    padding: 1.2rem;
+  }
+
+  .encabezado-aliados {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .encabezado-aliados h2 {
+    font-size: 1.25rem;
+  }
+}
+
+/* Imágenes de productos Global Speak */
+.tarjeta-aliada img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: 160px;
+  object-fit: contain;
+  margin: 0 auto 1rem;
+  border-radius: 8px;
+  background-color: #f0fdfa;
+  padding: 5px;
+  box-sizing: border-box;
+}
+
+.grid-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 260px));
+  gap: 1.2rem;
+  justify-content: center;
+}
+
+/* Espaciado del contenido de las tarjetas */
+.tarjeta-aliada h3,
+.tarjeta-aliada p {
+  margin: 0 1rem 0.7rem;
+}
+
+.tarjeta-aliada h3 {
+  color: #134e4a;
+  font-size: 1.05rem;
+}
+
+.tarjeta-aliada p {
+  color: #475569;
+  font-size: 0.9rem;
+}
+
+/* Ajuste para celulares */
+@media (max-width: 600px) {
+  .tarjeta-aliada img {
+    height: 230px;
+  }
+}
+
+@media (max-width: 600px) {
+  .grid-tarjetas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tarjeta-aliada {
+    max-width: 100%;
+  }
+
+  .tarjeta-aliada img {
+    height: 150px;
+  }
+}
+
+/* Botón Actualizar Aliados */
+#btn-recargar-aliados {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 24px;
+  background-color: #0f766e;
+  color: #ffffff;
+  border: 1px solid #0f766e;
+  border-radius: 50px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 3px 8px rgba(15, 118, 110, 0.18);
+}
+
+/* Efecto hover */
+#btn-recargar-aliados:hover {
+  background-color: #115e59;
+  border-color: #115e59;
+  box-shadow: 0 5px 12px rgba(15, 118, 110, 0.25);
+  transform: translateY(-2px);
+}
+
+/* Efecto al presionar */
+#btn-recargar-aliados:active {
+  transform: scale(0.97);
+}
+
+/* Accesibilidad */
+#btn-recargar-aliados:focus-visible {
+  outline: 3px solid #5eead4;
+  outline-offset: 3px;
 }
