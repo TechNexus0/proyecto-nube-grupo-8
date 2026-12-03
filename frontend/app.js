@@ -1,5 +1,5 @@
 const API_URL = "https://proyecto-nube-grupo-8.onrender.com/libros";
-const API_ALIADO_URL = "";
+const API_ALIADO_URL = "https://globalspeak-ix8p.onrender.com/matriculas";
 const FALLBACK_IMG = "https://via.placeholder.com/300x180?text=Sin+Imagen";
 
 const seccionFormulario = document.getElementById("seccion-formulario");
