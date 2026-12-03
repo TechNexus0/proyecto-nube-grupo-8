@@ -307,7 +307,7 @@ async function cargarServiciosAliados() {
 
     estadoAliados.style.display = "none";
 
-    const muestraAliados = datosExternos.slice(0, 4);
+    const muestraAliados = datosExternos.slice(0, 20);
 
     muestraAliados.forEach((cursos) => {
       const titulo =
