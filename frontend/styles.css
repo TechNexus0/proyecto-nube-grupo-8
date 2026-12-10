@@ -649,3 +649,62 @@ input[type="url"]:focus {
   outline: 3px solid #5eead4;
   outline-offset: 3px;
 }
+select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border-color);
+  border-radius: 10px;
+  font-size: 0.95rem;
+  background: var(--soft-surface);
+  color: var(--text-color);
+  outline: none;
+}
+
+select:focus {
+  background: #ffffff;
+  border-color: var(--primary-color);
+}
+
+#panel-estadisticas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+#panel-estadisticas span {
+  background: var(--soft-surface);
+  border: 1px solid var(--border-color);
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--primary-color);
+}
+
+#seccion-historial {
+  margin-bottom: 24px;
+}
+
+#seccion-historial h2 {
+  font-size: 1.25rem;
+  color: var(--primary-color);
+  margin-bottom: 16px;
+}
+
+#lista-historial {
+  list-style: none;
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#lista-historial li {
+  background: var(--soft-surface);
+  border: 1px solid var(--border-color);
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  color: var(--text-color);
+}
