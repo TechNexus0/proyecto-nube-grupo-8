@@ -53,7 +53,8 @@ class LibroBase(BaseModel):
     )
     imagen_url: str = Field(
         ...,
-        description="URL pública o ruta relativa de la imagen del libro",
+        min_length=8,
+        description="URL pública de la imagen del libro",
         examples=["https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=600"]
     )
 
@@ -67,7 +68,7 @@ class LibroUpdate(BaseModel):
     autor: Optional[str] = Field(None, min_length=2, max_length=120)
     codigo_isbn: Optional[str] = Field(None, min_length=5, max_length=30)
     prestado: Optional[bool] = None
-    imagen_url: Optional[str] = None
+    imagen_url: Optional[str] = Field(None, min_length=8)
 
 
 class Libro(LibroBase):
@@ -94,4 +95,47 @@ class Libro(LibroBase):
                 "fecha_creacion": "2026-11-27T10:00:00"
             }
         }
+    )
+
+
+class HistorialLectorBase(BaseModel):
+    libro_id: str = Field(
+        ...,
+        min_length=2,
+        description="ID del libro registrado en la colección prestamos",
+        examples=["654321789abcdef012345678"]
+    )
+    lector: str = Field(
+        ...,
+        min_length=2,
+        max_length=120,
+        description="Nombre del lector",
+        examples=["Ana María Torres"]
+    )
+    fecha_devolucion: str = Field(
+        ...,
+        min_length=2,
+        max_length=50,
+        description="Fecha de devolución o préstamo",
+        examples=["2026-12-18"]
+    )
+
+
+class HistorialLectorCreate(HistorialLectorBase):
+    pass
+
+
+class HistorialLector(HistorialLectorBase):
+    id: PyObjectId = Field(
+        alias="_id",
+        description="Identificador único ObjectId de MongoDB"
+    )
+    fecha_registro: datetime = Field(
+        default_factory=datetime.now,
+        description="Fecha de registro del movimiento"
+    )
+
+    model_config = ConfigDict(
+        populate_by_name=True,
+        arbitrary_types_allowed=True
     )
